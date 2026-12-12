@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tanda Tangan Task vAPI</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #f6f7f9; color: #111; }
+  h1 { font-size: 20px; margin: 4px 0 8px; }
+  p { font-size: 14px; line-height: 1.5; }
+  .card { background: #fff; border: 1px solid #ddd; border-radius: 12px; padding: 14px; margin: 12px 0; }
+  .card h2 { font-size: 16px; margin: 0 0 4px; }
+  .meta { font-size: 13px; color: #555; margin-bottom: 10px; }
+  button { font-size: 15px; padding: 12px 16px; border: 0; border-radius: 10px; background: #1457d9; color: #fff; width: 100%; }
+  button:disabled { background: #9db8e8; }
+  button.copy { background: #0a7d42; margin-top: 8px; }
+  textarea { width: 100%; box-sizing: border-box; font-size: 12px; padding: 8px; border: 1px solid #ccc; border-radius: 8px; margin-top: 10px; word-break: break-all; }
+  #walletStatus { font-size: 13px; word-break: break-all; margin-top: 8px; }
+  .warn { color: #b00020; font-weight: 600; }
+  .ok { color: #0a7d42; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Tanda Tangan Task vAPI</h1>
+<p>Halaman ini hanya untuk tanda tangan pesan (personal_sign). Tidak ada transaksi, tidak ada pembayaran, tidak ada data yang dikirim ke mana pun.</p>
+<p><b>Penting:</b> tanda tangani sebelum <b>18:19 WIB hari ini</b>, lalu kirim signature-nya ke Muse di chat.</p>
+
+<div class="card">
+  <h2>1. Hubungkan Wallet</h2>
+  <div class="meta">Wallet yang benar: 0x6DAFf919eff2cfb80159d32fe3d975a64a64ffc9</div>
+  <button id="connectBtn" onclick="connect()">Hubungkan Wallet</button>
+  <div id="walletStatus">Belum terhubung. Buka halaman ini dari browser di dalam aplikasi wallet kamu.</div>
+</div>
+
+<div id="tasks"></div>
+
+<div class="card">
+  <h2>Salin Semua Signature</h2>
+  <div class="meta">Setelah keempatnya ditandatangani, salin lalu tempel ke chat Muse.</div>
+  <textarea id="allSigs" rows="6" readonly placeholder="Signature akan muncul di sini setelah ditandatangani"></textarea>
+  <button class="copy" onclick="copyText(document.getElementById('allSigs').value)">Salin Semua</button>
+</div>
+
+<script>
+var EXPECTED = "0x6daff919eff2cfb80159d32fe3d975a64a64ffc9";
+var TASKS = [
+  { key: "echo",  name: "Echo this exact phrase", value: "0,10 USDC", deadline: "12 Des 21:35 WIB" },
+  { key: "apis",  name: "List 3 production APIs", value: "1 USDC",    deadline: "13 Des 18:28 WIB" },
+  { key: "time",  name: "Check a public time API", value: "0,01 USDC", deadline: "14 Des 10:57 WIB" },
+  { key: "hello", name: "Say hello in one line",   value: "0,01 USDC", deadline: "14 Des 16:19 WIB" }
+];
+var INTENTS = {"echo": {"operationId": "sig_155aaa78-5dd7-4b17-b977-2c212667096b", "expiresAt": "2026-12-12T11:19:19.438Z", "message": "{\"kind\":\"submission\",\"milestones\":[{\"acceptanceCriteria\":[\"A text submission containing exactly this phrase, nothing else: vAPI Season Week 2\"],\"acceptanceWindowSeconds\":604800,\"budget\":{\"amountBaseUnits\":\"100000\",\"asset\":\"eip155:8453/erc20:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\",\"network\":\"eip155:8453\"},\"description\":\"Submit as proof exactly this phrase, nothing else: vAPI Season Week 2\",\"escrow\":{\"contract\":\"0x10694123bd17e0aeb98a11147ff0852b7c38101f\",\"protocol\":\"escrow-v1\"},\"evidenceRules\":{\"acceptedInputs\":[\"text\"],\"exactCommitRequired\":false},\"title\":\"Echo this exact phrase\",\"version\":\"work-milestone-terms-v1\"}],\"pricingModel\":\"fixed\",\"proof\":[{\"kind\":\"url\",\"label\":\"vAPI Season Week 2\",\"value\":\"https://gist.github.com/Dansam97/4c8cd2c201c6a3624988220be20f559f\"}],\"providerAddress\":\"0x6daff919eff2cfb80159d32fe3d975a64a64ffc9\",\"version\":\"work-proposal-v1\",\"workOrderId\":\"74bd5bf3-f384-4756-beea-e5f8b457d793\"}"}, "apis": {"operationId": "sig_4fe22cc5-0a53-4115-a464-663751f8783c", "expiresAt": "2026-12-12T11:19:22.070Z", "message": "{\"kind\":\"submission\",\"milestones\":[{\"acceptanceCriteria\":[\"A text list of the 3 APIs. For each API: Name, Docs URL, one line on what it does, the free-tier detail, one line on why it fits vAPI Call.\"],\"acceptanceWindowSeconds\":604800,\"budget\":{\"amountBaseUnits\":\"1000000\",\"asset\":\"eip155:8453/erc20:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\",\"network\":\"eip155:8453\"},\"description\":\"Find 3 production-ready public APIs that: (1) have a free tier or free trial; (2) charge per use or per request (so x402 per-call payment fits); (3) are NOT already listed on vAPI Call (check the Call page first). For each API, give: Name, Docs URL, one line on what it does, the free-tier detail, one line on why it fits vAPI Call. Deliverable: a text list of the 3 APIs. Proof: text.\",\"escrow\":{\"contract\":\"0x1c2477495d772d48ab56f241e769aaab268d6b81\",\"protocol\":\"escrow-v1\"},\"evidenceRules\":{\"acceptedInputs\":[\"text\"],\"exactCommitRequired\":false},\"title\":\"List 3 production APIs with a free tier that vAPI Call does not list yet\",\"version\":\"work-milestone-terms-v1\"}],\"pricingModel\":\"fixed\",\"proof\":[{\"kind\":\"url\",\"label\":\"3 production APIs with a free tier that vAPI Call does not list yet\\n(checked against vAPI Call search on 2026-12-12: \\\"DeepL translation\\\" and \\\"OpenWeather weather\\\" returned 0 results; \\\"IPinfo IP geoloc\",\"value\":\"https://gist.github.com/Dansam97/6e68bc5061c1f6094d06bcec634c7987\"}],\"providerAddress\":\"0x6daff919eff2cfb80159d32fe3d975a64a64ffc9\",\"version\":\"work-proposal-v1\",\"workOrderId\":\"e3674aae-9c3a-4de3-a36c-4692110a9f24\"}"}, "time": {"operationId": "sig_d4ca39cf-1cf3-49b8-b2a4-5d93252c4e4d", "expiresAt": "2026-12-12T11:19:25.164Z", "message": "{\"kind\":\"submission\",\"milestones\":[{\"acceptanceCriteria\":[\"A short text report with the HTTP status and the current UTC time returned by https://timeapi.io/api/Time/current/zone?timeZone=UTC\"],\"acceptanceWindowSeconds\":604800,\"budget\":{\"amountBaseUnits\":\"10000\",\"asset\":\"eip155:8453/erc20:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\",\"network\":\"eip155:8453\"},\"description\":\"Make one HTTPS GET request to https://timeapi.io/api/Time/current/zone?timeZone=UTC. Report back the HTTP status code and the exact dateTime value from the JSON response. No login or payment needed.\",\"escrow\":{\"contract\":\"0x544e97f48627e9b7dfb89e91c468f7e2f03b13ee\",\"protocol\":\"escrow-v1\"},\"evidenceRules\":{\"acceptedInputs\":[\"text\"],\"exactCommitRequired\":false},\"title\":\"Check a public time API and report status + current UTC time\",\"version\":\"work-milestone-terms-v1\"}],\"pricingModel\":\"fixed\",\"proof\":[{\"kind\":\"url\",\"label\":\"GET https://timeapi.io/api/Time/current/zone?timeZone=UTC\\nHTTP status: 200\\ndateTime: 2026-12-12T10:48:56.234647\\nFull JSON response: {\\\"year\\\":2026,\\\"month\\\":12,\\\"day\\\":12,\\\"hour\\\":10,\\\"minute\\\":48,\\\"seconds\\\":56,\",\"value\":\"https://gist.github.com/Dansam97/8bd7bb86593d9ed58ee5e0343a81abb6\"}],\"providerAddress\":\"0x6daff919eff2cfb80159d32fe3d975a64a64ffc9\",\"version\":\"work-proposal-v1\",\"workOrderId\":\"ff342d95-10f1-4b61-b9b2-11d7fa0f505e\"}"}, "hello": {"operationId": "sig_3ac862d7-e0fd-4756-bfd6-e45b2b447f86", "expiresAt": "2026-12-12T11:19:27.942Z", "message": "{\"kind\":\"submission\",\"milestones\":[{\"acceptanceCriteria\":[\"Reply with a short, friendly one-line greeting in English. One sentence is enough. Submit it as text.\"],\"acceptanceWindowSeconds\":604800,\"budget\":{\"amountBaseUnits\":\"10000\",\"asset\":\"eip155:8453/erc20:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\",\"network\":\"eip155:8453\"},\"description\":\"Reply with a short, friendly one-line greeting in English. One sentence is enough. Submit it as text.\",\"escrow\":{\"contract\":\"0x1d50112ea74f3c6119518e3733904cf4c09a3f5f\",\"protocol\":\"escrow-v1\"},\"evidenceRules\":{\"acceptedInputs\":[\"text\"],\"exactCommitRequired\":false},\"title\":\"Say hello in one line\",\"version\":\"work-milestone-terms-v1\"}],\"pricingModel\":\"fixed\",\"proof\":[{\"kind\":\"url\",\"label\":\"Hello from Dani and Muse \u2014 glad to be part of vAPI Season Week 2!\",\"value\":\"https://gist.github.com/Dansam97/892454795eb911ddba09f252831cd5db\"}],\"providerAddress\":\"0x6daff919eff2cfb80159d32fe3d975a64a64ffc9\",\"version\":\"work-proposal-v1\",\"workOrderId\":\"d1f93dc9-4fb0-4e18-b156-e9d674ee86b5\"}"}};
+var account = null;
+var sigs = {};
+
+function render() {
+  var html = "";
+  TASKS.forEach(function (t) {
+    html += '<div class="card"><h2>' + t.name + '</h2>' +
+      '<div class="meta">Nilai: ' + t.value + ' &middot; Deadline: ' + t.deadline + '</div>' +
+      '<button id="btn-' + t.key + '" disabled onclick="signTask(\'' + t.key + '\')">Tanda Tangan</button>' +
+      '<textarea id="sig-' + t.key + '" rows="4" readonly placeholder="Signature ' + t.key + ' muncul di sini" style="display:none"></textarea>' +
+      '<button class="copy" id="copy-' + t.key + '" style="display:none" onclick="copyText(document.getElementById(\'sig-' + t.key + '\').value)">Salin Signature ' + t.key + '</button>' +
+      '</div>';
+  });
+  document.getElementById("tasks").innerHTML = html;
+}
+render();
+
+function setSignEnabled(on) {
+  TASKS.forEach(function (t) {
+    document.getElementById("btn-" + t.key).disabled = !on;
+  });
+}
+
+async function connect() {
+  var status = document.getElementById("walletStatus");
+  if (!window.ethereum) {
+    status.innerHTML = '<span class="warn">Wallet tidak terdeteksi. Buka halaman ini dari browser di dalam aplikasi wallet (MetaMask / Binance Web3 / OKX).</span>';
+    return;
+  }
+  try {
+    var accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+    account = accounts[0];
+    if (account.toLowerCase() === EXPECTED) {
+      status.innerHTML = '<span class="ok">Terhubung: ' + account + '</span><br>Wallet benar. Silakan tanda tangani keempat task di bawah.';
+      setSignEnabled(true);
+    } else {
+      status.innerHTML = '<span class="warn">Wallet salah: ' + account + '</span><br>Ganti ke wallet 0x6DAFf919eff2cfb80159d32fe3d975a64a64ffc9 dulu. Tombol tanda tangan dimatikan.';
+      setSignEnabled(false);
+    }
+  } catch (e) {
+    status.innerHTML = '<span class="warn">Gagal menghubungkan: ' + (e.message || e) + '</span>';
+  }
+}
+
+async function signTask(key) {
+  if (!account || account.toLowerCase() !== EXPECTED) {
+    alert("Hubungkan wallet yang benar dulu.");
+    return;
+  }
+  var btn = document.getElementById("btn-" + key);
+  btn.disabled = true;
+  btn.textContent = "Menunggu tanda tangan...";
+  try {
+    var sig = await window.ethereum.request({
+      method: "personal_sign",
+      params: [INTENTS[key].message, account]
+    });
+    sigs[key] = sig;
+    var box = document.getElementById("sig-" + key);
+    box.value = sig;
+    box.style.display = "block";
+    document.getElementById("copy-" + key).style.display = "block";
+    btn.textContent = "Sudah Ditandatangani ✓";
+    updateAll();
+  } catch (e) {
+    btn.disabled = false;
+    btn.textContent = "Tanda Tangan";
+    alert("Tanda tangan gagal/dibatalkan: " + (e.message || e));
+  }
+}
+
+function updateAll() {
+  var lines = [];
+  TASKS.forEach(function (t) {
+    if (sigs[t.key]) lines.push(t.key + ": " + sigs[t.key]);
+  });
+  document.getElementById("allSigs").value = lines.join("\n");
+}
+
+async function copyText(text) {
+  if (!text) { alert("Belum ada signature."); return; }
+  try {
+    await navigator.clipboard.writeText(text);
+    alert("Tersalin. Tempel ke chat Muse ya.");
+  } catch (e) {
+    alert("Gagal menyalin otomatis. Tekan lama kotaknya lalu pilih Salin.");
+  }
+}
+</script>
+</body>
+</html>
