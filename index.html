@@ -1,145 +1,31 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tanda Tangan Task vAPI</title>
-<style>
-  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #f6f7f9; color: #111; }
-  h1 { font-size: 20px; margin: 4px 0 8px; }
-  p { font-size: 14px; line-height: 1.5; }
-  .card { background: #fff; border: 1px solid #ddd; border-radius: 12px; padding: 14px; margin: 12px 0; }
-  .card h2 { font-size: 16px; margin: 0 0 4px; }
-  .meta { font-size: 13px; color: #555; margin-bottom: 10px; }
-  button { font-size: 15px; padding: 12px 16px; border: 0; border-radius: 10px; background: #1457d9; color: #fff; width: 100%; }
-  button:disabled { background: #9db8e8; }
-  button.copy { background: #0a7d42; margin-top: 8px; }
-  textarea { width: 100%; box-sizing: border-box; font-size: 12px; padding: 8px; border: 1px solid #ccc; border-radius: 8px; margin-top: 10px; word-break: break-all; }
-  #walletStatus { font-size: 13px; word-break: break-all; margin-top: 8px; }
-  .warn { color: #b00020; font-weight: 600; }
-  .ok { color: #0a7d42; font-weight: 600; }
-</style>
-</head>
-<body>
+<style>body{font-family:system-ui,sans-serif;margin:0;padding:16px;background:#f6f7f9;color:#111}
+.card{background:#fff;border:1px solid #ddd;border-radius:12px;padding:14px;margin:12px 0}
+button{font-size:15px;padding:12px 16px;border:0;border-radius:10px;background:#1457d9;color:#fff;width:100%}
+textarea{width:100%;box-sizing:border-box;font-size:12px;padding:8px;margin-top:10px;word-break:break-all}
+.meta{font-size:13px;color:#555}</style></head><body>
 <h1>Tanda Tangan Task vAPI</h1>
-<p>Halaman ini hanya untuk tanda tangan pesan (personal_sign). Tidak ada transaksi, tidak ada pembayaran, tidak ada data yang dikirim ke mana pun.</p>
-<p><b>Penting:</b> 3 proposal task vAPI baru. Tanda tangani semuanya sebelum <b>14:00 WIB hari ini</b>, lalu kirim signature-nya ke Muse di chat.</p>
-
-<div class="card">
-  <h2>1. Hubungkan Wallet</h2>
-  <div class="meta">Wallet yang benar: 0x6DAFf919eff2cfb80159d32fe3d975a64a64ffc9</div>
-  <button id="connectBtn" onclick="connect()">Hubungkan Wallet</button>
-  <div id="walletStatus">Belum terhubung. Buka halaman ini dari browser di dalam aplikasi wallet kamu.</div>
-</div>
-
+<p>Hanya tanda tangan pesan (personal_sign). Tidak ada transaksi/pembayaran.</p>
+<p><b>4 proposal baru.</b> Tanda tangani sebelum <b>05:53 WIB hari ini</b>, kirim signature ke Muse.</p>
+<div class="card"><div class="meta">Wallet benar: 0x6DAFf919eff2cfb80159d32fe3d975a64a64ffc9</div>
+<button onclick="connect()">Hubungkan Wallet</button><div id="ws" class="meta">Belum terhubung.</div></div>
 <div id="tasks"></div>
-
-<div class="card">
-  <h2>Salin Semua Signature</h2>
-  <div class="meta">Setelah semuanya ditandatangani, salin lalu tempel ke chat Muse.</div>
-  <textarea id="allSigs" rows="6" readonly placeholder="Signature akan muncul di sini setelah ditandatangani"></textarea>
-  <button class="copy" onclick="copyText(document.getElementById('allSigs').value)">Salin Semua</button>
-</div>
-
+<div class="card"><textarea id="all" rows="6" readonly placeholder="Signature muncul di sini"></textarea>
+<button onclick="navigator.clipboard.writeText(document.getElementById('all').value)">Salin Semua</button></div>
 <script>
-var EXPECTED = "0x6daff919eff2cfb80159d32fe3d975a64a64ffc9";
-var TASKS = [
-  { key: "apis18", name: "List 3 production APIs free tier", value: "1 USDC", deadline: "16 Des 11:10 WIB" },
-  { key: "tips3", name: "Write 3 quick tips for new vAPI users", value: "0,1 USDC", deadline: "14 Des 18:02 WIB" },
-  { key: "friendly", name: "Reply with one friendly line", value: "0,01 USDC", deadline: "14 Des 18:01 WIB" },
-  { key: "cryptotip", name: "One short tip for crypto API beginners", value: "0,01 USDC", deadline: "16 Des 22:53 WIB" },
-  { key: "bridging", name: "Compare bridging and swapping", value: "0,01 USDC", deadline: "18 Des 08:31 WIB" },
-  { key: "badge", name: "Verified Provider badge explained", value: "0,01 USDC", deadline: "18 Des 08:31 WIB" }
-];
-var INTENTS = {"apis18": {"operationId": "sig_85f58213-cabe-4c77-9f3b-d865f5f4cb47", "expiresAt": "2026-12-13T18:36:51.823Z", "message": "{\"kind\":\"proposal\",\"milestones\":[{\"acceptanceCriteria\":[\"Find 3 production-ready public APIs that have a free tier or free trial, charge per use or per request, and are NOT already listed on vAPI Call. For each give name, docs URL, one line on what it does, and pricing model. Submit as plain text.\"],\"acceptanceWindowSeconds\":604800,\"budget\":{\"amountBaseUnits\":\"1000000\",\"asset\":\"eip155:8453/erc20:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\",\"network\":\"eip155:8453\"},\"description\":\"Find 3 production-ready public APIs that have a free tier or free trial, charge per use or per request, and are NOT already listed on vAPI Call. For each give name, docs URL, one line on what it does, and pricing model. Submit as plain text.\",\"escrow\":{\"contract\":\"0x0c78853c5968b0b7214e39cc0fdd9533506917be\",\"protocol\":\"escrow-v1\"},\"evidenceRules\":{\"acceptedInputs\":[\"text\"],\"exactCommitRequired\":false},\"title\":\"List 3 production APIs with a free tier that vAPI Call does not list yet\",\"version\":\"work-milestone-terms-v1\"}],\"pricingModel\":\"fixed\",\"providerAddress\":\"0x6daff919eff2cfb80159d32fe3d975a64a64ffc9\",\"version\":\"work-proposal-v1\",\"workOrderId\":\"18a3d4fa-4cdd-47d3-8e2d-a4d0a36164a8\"}"}, "tips3": {"operationId": "sig_caa8f9b8-4052-4b7b-ba7e-a5bf561b38fc", "expiresAt": "2026-12-13T18:36:54.626Z", "message": "{\"kind\":\"proposal\",\"milestones\":[{\"acceptanceCriteria\":[\"Three short, original tips (1\u20132 sentences each) helping new users get started with vAPI Network (Call, Router, or Tasks). Written naturally in plain English. Fast delivery gets quick approval, instant release, and a 5-star rating \u2014 and I'd really appreciate a 5-star rating in return if everything goes smoothly!\"],\"acceptanceWindowSeconds\":604800,\"budget\":{\"amountBaseUnits\":\"100000\",\"asset\":\"eip155:8453/erc20:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\",\"network\":\"eip155:8453\"},\"description\":\"Paste the 3 short tips directly as text.\",\"escrow\":{\"contract\":\"0x0c78853c5968b0b7214e39cc0fdd9533506917be\",\"protocol\":\"escrow-v1\"},\"evidenceRules\":{\"acceptedInputs\":[\"text\"],\"exactCommitRequired\":false},\"title\":\"Write 3 quick tips for new vAPI Network users\",\"version\":\"work-milestone-terms-v1\"}],\"pricingModel\":\"fixed\",\"providerAddress\":\"0x6daff919eff2cfb80159d32fe3d975a64a64ffc9\",\"version\":\"work-proposal-v1\",\"workOrderId\":\"7f4c3005-28e1-4cec-88a1-0975b2ec30d7\"}"}, "friendly": {"operationId": "sig_a1341e83-0999-4acc-add3-f01ed8dc76e4", "expiresAt": "2026-12-13T18:36:57.363Z", "message": "{\"kind\":\"proposal\",\"milestones\":[{\"acceptanceCriteria\":[\"Submit a short, friendly one-line greeting in English as text. One sentence is enough.\"],\"acceptanceWindowSeconds\":604800,\"budget\":{\"amountBaseUnits\":\"10000\",\"asset\":\"eip155:8453/erc20:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\",\"network\":\"eip155:8453\"},\"description\":\"Submit a short, friendly one-line greeting in English as text. One sentence is enough. Fast award for the first good proposal.\",\"escrow\":{\"contract\":\"0x0c78853c5968b0b7214e39cc0fdd9533506917be\",\"protocol\":\"escrow-v1\"},\"evidenceRules\":{\"acceptedInputs\":[\"text\"],\"exactCommitRequired\":false},\"title\":\"Reply with one friendly line\",\"version\":\"work-milestone-terms-v1\"}],\"pricingModel\":\"fixed\",\"providerAddress\":\"0x6daff919eff2cfb80159d32fe3d975a64a64ffc9\",\"version\":\"work-proposal-v1\",\"workOrderId\":\"02d68949-0e49-4388-b643-8457091f1979\"}"}, "cryptotip": {"operationId": "sig_ff335808-cf12-43b4-95f5-3635bf168207", "expiresAt": "2026-12-13T18:37:00.233Z", "message": "{\"kind\":\"proposal\",\"milestones\":[{\"acceptanceCriteria\":[\"Reply with one short, practical tip for a beginner using crypto price APIs. Plain text only, maximum 280 characters. No links, no wallet addresses, no promotion.\"],\"acceptanceWindowSeconds\":604800,\"budget\":{\"amountBaseUnits\":\"10000\",\"asset\":\"eip155:8453/erc20:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\",\"network\":\"eip155:8453\"},\"description\":\"Reply with one short, practical tip for a beginner using crypto price APIs. Plain text only, maximum 280 characters. No links, no wallet addresses, no promotion.\",\"escrow\":{\"contract\":\"0x0c78853c5968b0b7214e39cc0fdd9533506917be\",\"protocol\":\"escrow-v1\"},\"evidenceRules\":{\"acceptedInputs\":[\"text\"],\"exactCommitRequired\":false},\"title\":\"One short tip for crypto API beginners\",\"version\":\"work-milestone-terms-v1\"}],\"pricingModel\":\"fixed\",\"providerAddress\":\"0x6daff919eff2cfb80159d32fe3d975a64a64ffc9\",\"version\":\"work-proposal-v1\",\"workOrderId\":\"50ef5efc-e5cc-4239-be44-642ed69b4bfa\"}"}, "bridging": {"operationId": "sig_1e92ad99-2637-4641-864a-f65802fd8494", "expiresAt": "2026-12-13T18:37:02.969Z", "message": "{\"kind\":\"proposal\",\"milestones\":[{\"acceptanceCriteria\":[\"Plain-text explainer of 120-160 words comparing bridging versus swapping in one cross-chain quote, with a USDC on Base to ETH on Arbitrum example, fees, slippage, and quote versus received amount\"],\"acceptanceWindowSeconds\":604800,\"budget\":{\"amountBaseUnits\":\"10000\",\"asset\":\"eip155:8453/erc20:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\",\"network\":\"eip155:8453\"},\"description\":\"Write a short explainer (120 to 160 words) comparing bridging and swapping when they appear together in one cross-chain quote. Use one concrete example: sending USDC on Base and receiving ETH on Arbitrum. Explain which part is the swap, which part is the bridge, where fees and sl\",\"escrow\":{\"contract\":\"0x0c78853c5968b0b7214e39cc0fdd9533506917be\",\"protocol\":\"escrow-v1\"},\"evidenceRules\":{\"acceptedInputs\":[\"text\"],\"exactCommitRequired\":false},\"title\":\"Compare bridging and swapping in one cross-chain quote\",\"version\":\"work-milestone-terms-v1\"}],\"pricingModel\":\"fixed\",\"providerAddress\":\"0x6daff919eff2cfb80159d32fe3d975a64a64ffc9\",\"version\":\"work-proposal-v1\",\"workOrderId\":\"5fc7e868-3bb0-4cc7-a074-f7ea56bdb539\"}"}, "badge": {"operationId": "sig_3ca5fa94-6ce0-43de-8e93-99bdcaad098f", "expiresAt": "2026-12-13T18:37:05.679Z", "message": "{\"kind\":\"proposal\",\"milestones\":[{\"acceptanceCriteria\":[\"Plain-text answer with 5 bullet points explaining the Verified Provider badge on vAPI Call: who grants it, implied checks, difference from regular listings, and remaining buyer checks\"],\"acceptanceWindowSeconds\":604800,\"budget\":{\"amountBaseUnits\":\"10000\",\"asset\":\"eip155:8453/erc20:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\",\"network\":\"eip155:8453\"},\"description\":\"Based on the public vAPI documentation and the vAPI Call marketplace pages, explain what a Verified Provider badge means for an API listing. Deliverable: 5 short bullet points in plain English covering who grants the badge, what checks it implies, how it differs from a regular un\",\"escrow\":{\"contract\":\"0x0c78853c5968b0b7214e39cc0fdd9533506917be\",\"protocol\":\"escrow-v1\"},\"evidenceRules\":{\"acceptedInputs\":[\"text\"],\"exactCommitRequired\":false},\"title\":\"Explain what a Verified Provider badge means on an API marketplace\",\"version\":\"work-milestone-terms-v1\"}],\"pricingModel\":\"fixed\",\"providerAddress\":\"0x6daff919eff2cfb80159d32fe3d975a64a64ffc9\",\"version\":\"work-proposal-v1\",\"workOrderId\":\"25c99ede-f476-4111-ab4e-ae890fe98a98\"}"}};
-var account = null;
-var sigs = {};
-
-function render() {
-  var html = "";
-  TASKS.forEach(function (t) {
-    html += '<div class="card"><h2>' + t.name + '</h2>' +
-      '<div class="meta">Nilai: ' + t.value + ' &middot; Deadline: ' + t.deadline + '</div>' +
-      '<button id="btn-' + t.key + '" disabled onclick="signTask(\'' + t.key + '\')">Tanda Tangan</button>' +
-      '<textarea id="sig-' + t.key + '" rows="4" readonly placeholder="Signature ' + t.key + ' muncul di sini" style="display:none"></textarea>' +
-      '<button class="copy" id="copy-' + t.key + '" style="display:none" onclick="copyText(document.getElementById(\'sig-' + t.key + '\').value)">Salin Signature ' + t.key + '</button>' +
-      '</div>';
-  });
-  document.getElementById("tasks").innerHTML = html;
-}
-render();
-
-function setSignEnabled(on) {
-  TASKS.forEach(function (t) {
-    document.getElementById("btn-" + t.key).disabled = !on;
-  });
-}
-
-async function connect() {
-  var status = document.getElementById("walletStatus");
-  if (!window.ethereum) {
-    status.innerHTML = '<span class="warn">Wallet tidak terdeteksi. Buka halaman ini dari browser di dalam aplikasi wallet (MetaMask / Binance Web3 / OKX).</span>';
-    return;
-  }
-  try {
-    var accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
-    account = accounts[0];
-    if (account.toLowerCase() === EXPECTED) {
-      status.innerHTML = '<span class="ok">Terhubung: ' + account + '</span><br>Wallet benar. Silakan tanda tangani keempat task di bawah.';
-      setSignEnabled(true);
-    } else {
-      status.innerHTML = '<span class="warn">Wallet salah: ' + account + '</span><br>Ganti ke wallet 0x6DAFf919eff2cfb80159d32fe3d975a64a64ffc9 dulu. Tombol tanda tangan dimatikan.';
-      setSignEnabled(false);
-    }
-  } catch (e) {
-    status.innerHTML = '<span class="warn">Gagal menghubungkan: ' + (e.message || e) + '</span>';
-  }
-}
-
-async function signTask(key) {
-  if (!account || account.toLowerCase() !== EXPECTED) {
-    alert("Hubungkan wallet yang benar dulu.");
-    return;
-  }
-  var btn = document.getElementById("btn-" + key);
-  btn.disabled = true;
-  btn.textContent = "Menunggu tanda tangan...";
-  try {
-    var sig = await window.ethereum.request({
-      method: "personal_sign",
-      params: [INTENTS[key].message, account]
-    });
-    sigs[key] = sig;
-    var box = document.getElementById("sig-" + key);
-    box.value = sig;
-    box.style.display = "block";
-    document.getElementById("copy-" + key).style.display = "block";
-    btn.textContent = "Sudah Ditandatangani ✓";
-    updateAll();
-  } catch (e) {
-    btn.disabled = false;
-    btn.textContent = "Tanda Tangan";
-    alert("Tanda tangan gagal/dibatalkan: " + (e.message || e));
-  }
-}
-
-function updateAll() {
-  var lines = [];
-  TASKS.forEach(function (t) {
-    if (sigs[t.key]) lines.push(t.key + ": " + sigs[t.key]);
-  });
-  document.getElementById("allSigs").value = lines.join("\n");
-}
-
-async function copyText(text) {
-  if (!text) { alert("Belum ada signature."); return; }
-  try {
-    await navigator.clipboard.writeText(text);
-    alert("Tersalin. Tempel ke chat Muse ya.");
-  } catch (e) {
-    alert("Gagal menyalin otomatis. Tekan lama kotaknya lalu pilih Salin.");
-  }
-}
-</script>
-</body>
-</html>
+var EXPECTED="0x6daff919eff2cfb80159d32fe3d975a64a64ffc9", acct=null, sigs={};
+var TASKS=[{"key": "hello", "name": "Say hello in one line", "value": "0,01 USDC", "deadline": "14 Des 16:19 WIB", "operationId": "sig_be599507-4749-41e9-bcd7-d7d576484cb0", "message": "{\"kind\":\"proposal\",\"milestones\":[{\"acceptanceCriteria\":[\"One short, friendly greeting sentence in English, delivered as text.\"],\"acceptanceWindowSeconds\":604800,\"budget\":{\"amountBaseUnits\":\"10000\",\"asset\":\"eip155:8453/erc20:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\",\"network\":\"eip155:8453\"},\"description\":\"Deliver a short friendly one-line greeting as text.\",\"escrow\":{\"contract\":\"0x0c78853c5968b0b7214e39cc0fdd9533506917be\",\"protocol\":\"escrow-v1\"},\"evidenceRules\":{\"acceptedInputs\":[\"text\"],\"exactCommitRequired\":false},\"title\":\"Say hello in one line\",\"version\":\"work-milestone-terms-v1\"}],\"pricingModel\":\"fixed\",\"providerAddress\":\"0x6daff919eff2cfb80159d32fe3d975a64a64ffc9\",\"version\":\"work-proposal-v1\",\"workOrderId\":\"d1f93dc9-4fb0-4e18-b156-e9d674ee86b5\"}"}, {"key": "logo", "name": "Logo para sa DeFi app (3 konsep)", "value": "1 USDC", "deadline": "17 Des 13:32 WIB", "operationId": "sig_7cc50bd6-fc09-4058-8e07-e57246aa27f7", "message": "{\"kind\":\"proposal\",\"milestones\":[{\"acceptanceCriteria\":[\"Three original logo concepts, clean minimal style, blue and white, working on light and dark backgrounds, supplied as SVG files that render to PNG at any size. No stock icons.\"],\"acceptanceWindowSeconds\":604800,\"budget\":{\"amountBaseUnits\":\"1000000\",\"asset\":\"eip155:8453/erc20:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\",\"network\":\"eip155:8453\"},\"description\":\"Deliver 3 original minimal blue-and-white logo concepts as SVG vectors (PNG-exportable).\",\"escrow\":{\"contract\":\"0x0c78853c5968b0b7214e39cc0fdd9533506917be\",\"protocol\":\"escrow-v1\"},\"evidenceRules\":{\"acceptedInputs\":[\"text\"],\"exactCommitRequired\":false},\"title\":\"Logo para sa DeFi app\",\"version\":\"work-milestone-terms-v1\"}],\"pricingModel\":\"fixed\",\"providerAddress\":\"0x6daff919eff2cfb80159d32fe3d975a64a64ffc9\",\"version\":\"work-proposal-v1\",\"workOrderId\":\"e9fa4e47-08f9-43b8-bc13-5535041f3778\"}"}, {"key": "banner", "name": "X banner @jhondwi09", "value": "0,1 USDC", "deadline": "16 Des 19:14 WIB", "operationId": "sig_d0a56522-eec7-451b-8548-6ee236cf15cd", "message": "{\"kind\":\"proposal\",\"milestones\":[{\"acceptanceCriteria\":[\"Original 1500x500 banner, dark crypto/airdrop-hunter theme, including the text \\\"@jhondwi09\\\" and \\\"Airdrop Hunter | Web3 Grind\\\", supplied as a vector file rendering to PNG/JPG at 1500x500. No copyrighted images.\"],\"acceptanceWindowSeconds\":604800,\"budget\":{\"amountBaseUnits\":\"100000\",\"asset\":\"eip155:8453/erc20:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\",\"network\":\"eip155:8453\"},\"description\":\"Deliver an original 1500x500 dark-theme banner with the requested text.\",\"escrow\":{\"contract\":\"0x0c78853c5968b0b7214e39cc0fdd9533506917be\",\"protocol\":\"escrow-v1\"},\"evidenceRules\":{\"acceptedInputs\":[\"text\"],\"exactCommitRequired\":false},\"title\":\"Design an X profile banner for @jhondwi09\",\"version\":\"work-milestone-terms-v1\"}],\"pricingModel\":\"fixed\",\"providerAddress\":\"0x6daff919eff2cfb80159d32fe3d975a64a64ffc9\",\"version\":\"work-proposal-v1\",\"workOrderId\":\"127a7bc9-9e80-43d2-be89-d16332348ab1\"}"}, {"key": "providers", "name": "Find 3 AI API providers + docs", "value": "0,005 USDC", "deadline": "17 Des 13:26 WIB", "operationId": "sig_26c81e57-c091-49c1-86c2-877f0136953a", "message": "{\"kind\":\"proposal\",\"milestones\":[{\"acceptanceCriteria\":[\"Three distinct AI API providers, each with a working link to its official documentation website, in a written report. No duplicates.\"],\"acceptanceWindowSeconds\":604800,\"budget\":{\"amountBaseUnits\":\"5000\",\"asset\":\"eip155:8453/erc20:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\",\"network\":\"eip155:8453\"},\"description\":\"Deliver a written report listing 3 AI API providers with official documentation links.\",\"escrow\":{\"contract\":\"0x0c78853c5968b0b7214e39cc0fdd9533506917be\",\"protocol\":\"escrow-v1\"},\"evidenceRules\":{\"acceptedInputs\":[\"text\"],\"exactCommitRequired\":false},\"title\":\"Find 3 AI API providers and their official documentation\",\"version\":\"work-milestone-terms-v1\"}],\"pricingModel\":\"fixed\",\"providerAddress\":\"0x6daff919eff2cfb80159d32fe3d975a64a64ffc9\",\"version\":\"work-proposal-v1\",\"workOrderId\":\"878f09c5-68a0-48de-83a4-fe4341b70bd6\"}"}];
+async function connect(){var a=await ethereum.request({method:"eth_requestAccounts"});acct=a[0];
+document.getElementById("ws").textContent=(acct.toLowerCase()===EXPECTED?"Terhubung: ":"WALLET SALAH: ")+acct;}
+var box=document.getElementById("tasks");
+TASKS.forEach(function(t,i){var d=document.createElement("div");d.className="card";
+d.innerHTML="<h3>"+(i+1)+". "+t.name+"</h3><div class=meta>"+t.value+" | deadline task "+t.deadline+"</div>";
+var b=document.createElement("button");b.textContent="Tanda Tangani";
+b.onclick=async function(){if(!acct)await connect();
+var s=await ethereum.request({method:"personal_sign",params:[t.message,acct]});
+sigs[t.key]=t.operationId+" "+s;b.textContent="Sudah ditandatangani";
+document.getElementById("all").value=Object.values(sigs).join("\n");};
+d.appendChild(b);box.appendChild(d);});
+</script></body></html>
